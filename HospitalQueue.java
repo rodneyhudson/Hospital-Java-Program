@@ -103,7 +103,7 @@ public class HospitalQueue {
      * Feature 1: Search by name.
      * Returns every patient (waiting or discharged) whose name contains
      * the given text, ignoring case.
-     * Big-O: TODO - state it here and explain why.
+     * Big-O: O(n), because this method checks each patient that is regiestered once
      */
     public List<Patient> searchByName(String text) {
         List<Patient> results = new ArrayList<>();
@@ -216,7 +216,7 @@ public class HospitalQueue {
      * Return the discharged patients sorted by name using a sorting
      * algorithm your team writes (insertion, selection or merge sort).
      * Do NOT use Collections.sort or List.sort.
-     * Big-O: TODO - state it here and explain why.
+     * Big-O: O(n^2), because the insertion sort may compare and move some of the patients for each patient that is in the list
      */
     public List<Patient> dischargedSortedByName() {
         List<Patient> copy = new ArrayList<>(discharged);
