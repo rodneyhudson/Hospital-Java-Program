@@ -39,6 +39,5 @@ public class PerformanceTimer implements AutoCloseable {
         }
     }
 
-    // Nothing required in this file.
     // EXTRA CREDIT (optional): memory tracking, and stored timings with min, max and average.
 }
