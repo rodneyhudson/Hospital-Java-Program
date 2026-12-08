@@ -73,9 +73,6 @@ public class Patient {
                 '}';
     }
 
-    // -------------------------------------------------------------
-    // REQUIRED - Feature 2: Report line
-    // -------------------------------------------------------------
     /**
      * Returns one aligned line for reports: ID, name, severity,
      * symptoms and minutes waited (until discharge, or until now
