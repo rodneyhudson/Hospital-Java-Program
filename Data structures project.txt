@@ -1,0 +1,36 @@
+COSC 2351-Final Project | Group 2
+Team members:
+Thandie Williams, Bradley Villalon Celaya, Rodney Hudson, Brice Everhart
+Project Description:
+The hospital patient queue management system is an application used to simulate patient management like in a hospital in real life. Instead of treating the patients based on the time they came in, our system prioritizes patients based on the severity of their condition and the arrival time put together. It also manages the patients records, their treatment sessions, and their discharge history. 
+Program Features:
+Registers Patients
+View and treat the highest priority patient
+Update severity
+search patients by name
+show top three priority patients
+view the queue status and summary stats
+conduct multiple patient treatment sessions
+sort the discharged patients alphabetically
+export the discharge records into an csv file
+save and load the system data
+show a benchmark priorityQueue and sorted Linked list with 1000,2000, and 5000 patients
+Requirements:
+JDK 17 or newer
+a terminal/GitHub codespace
+all six of our files
+How to compile:
+open terminal and type :javac *.java
+run the program: java HospitalSystem
+Instructions:
+Program starts with 10 preloaded sample patients. Type the number to perform the action you want and follow the instructions in the shell.
+Patient severity must be between 1-5 with 1 being the lowest priority and 5 with the highest. If two patients have the same severity, they are prioritized by the time they came in. 
+Data Structures:
+PriorityQueue: Prioritizes waiting patients using binary heap and custom comparator
+ArrayList: Stores the patients records and supports the searching
+LinkedList: Maintings discharge history and supports appending
+Limitations:
+Since it prioritizes by severity, patients with low severity are often skipped and have longer waiting times.
+To search by id or name you need their linear time, O(n).
+Performance benchmark depends on the hardware given and runtime conditions.
+We used a text based interface instead of a graphical interface.
