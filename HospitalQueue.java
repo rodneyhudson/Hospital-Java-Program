@@ -1,3 +1,4 @@
+
 // =============================
 // File: HospitalQueue.java
 // COSC 2351 Final Project: Hospital Patient Queue Management System
@@ -8,6 +9,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 import java.util.PriorityQueue;
+import java.util.Comparator;
 
 /**
  * The hospital's data:
@@ -15,14 +17,18 @@ import java.util.PriorityQueue;
  *  - registered: every patient ever registered, in registration order (ArrayList)
  *  - discharged: treated patients, in the order they were treated (LinkedList)
  */
-
 public class HospitalQueue {
     private final PriorityQueue<Patient> waiting;
     private final ArrayList<Patient> registered;
     private final LinkedList<Patient> discharged;
 
     public HospitalQueue() {
-        this.waiting = new PriorityQueue<>(new TriageComparator());
+        this.waiting = new PriorityQueue<>(
+                Comparator.comparingInt(Patient::getEffectivePriority)
+                        .reversed()
+                        .thenComparingLong(Patient::getArrivalEpoch)
+        );
+
         this.registered = new ArrayList<>();
         this.discharged = new LinkedList<>();
     }
@@ -46,16 +52,21 @@ public class HospitalQueue {
 
     /** Returns the next patient to treat without removing them, or null if none. */
     public Patient peekNext() {
+        refreshQueue();
         return waiting.peek();
     }
 
     /** Removes the next patient, records the discharge, and returns them (null if none). */
     public Patient treatNext() {
+        refreshQueue();
+
         Patient p = waiting.poll();
+
         if (p != null) {
             p.markDischarged();
             discharged.add(p);
         }
+
         return p;
     }
 
@@ -83,10 +94,6 @@ public class HospitalQueue {
     public int registeredSize() { return registered.size(); }
     public int dischargedSize() { return discharged.size(); }
 
-    // =============================================================
-    // REQUIRED FEATURES - complete each method below.
-    // You may add helper methods, fields and classes.
-    // =============================================================
 
     /**
      * Feature 1: Search by name.
@@ -94,21 +101,13 @@ public class HospitalQueue {
      * the given text, ignoring case.
      * Big-O: O(n), because this method checks each patient that is regiestered once
      */
-    /**
-     * Returns a copy of the patients currently waiting.
-     * The copy prevents other code from changing the actual priority queue.
-     * The patients are returned in the queue's current order.
-     */
-    /**COMMENT
-     * Searches all registered patients for a matching name.
-     * The search ignores uppercase and lowercase differences.
-     * It checks each patient once, so the time complexity is O(n).
-     */
     public List<Patient> searchByName(String text) {
         List<Patient> results = new ArrayList<>();
-        if(text==null || text.trim().isEmpty()){
+
+        if (text == null || text.trim().isEmpty()) {
             return results;
         }
+
         String searchText = text.trim().toLowerCase();
 
         for (Patient p : registered) {
@@ -116,6 +115,7 @@ public class HospitalQueue {
                 results.add(p);
             }
         }
+
         return results;
     }
 
@@ -124,19 +124,18 @@ public class HospitalQueue {
      * Returns the next (up to) 3 patients in triage order
      * WITHOUT removing them from the waiting queue.
      */
-    /**COMMENT
-     * Finds the next three highest-priority patients.
-     * It copies the waiting queue so the original queue is not changed.
-     * The copied queue is polled until three patients are selected or it is empty.
-     */
     public List<Patient> topThree() {
+        refreshQueue();
+
         PriorityQueue<Patient> copy =
                 new PriorityQueue<>(waiting);
+
         List<Patient> top = new ArrayList<>();
 
-        for (int i=0; i <3 && !copy.isEmpty(); i++) {
+        for (int i = 0; i < 3 && !copy.isEmpty(); i++) {
             top.add(copy.poll());
         }
+
         return top;
     }
 
@@ -146,45 +145,51 @@ public class HospitalQueue {
      * patients, the count at each severity level 1-5 (use an int[5] array
      * of counters), and the longest current wait in minutes.
      */
-    /**COMMENT
-     * Prints information about the current hospital queue.
-     * It counts waiting patients, discharged patients, severity levels,
-     * average severity, and the longest waiting time.
-     */
     public void printSummary() {
         int totalWaiting = waiting.size();
         int totalDischarged = discharged.size();
 
         int[] severityCounts = new int[5];
-        int severityTotal =0;
-        long longestWait =0;
-        long currentTime=System.currentTimeMillis();
+        int severityTotal = 0;
+        long longestWait = 0;
+        long currentTime = System.currentTimeMillis();
 
         for (Patient p : waiting) {
             int severity = p.getSeverity();
-            severityCounts[severity-1]++;
+            severityCounts[severity - 1]++;
             severityTotal += severity;
 
-            long waitMinutes = (currentTime - p.getArrivalEpoch())/60000;
+            long waitSeconds =
+                    (currentTime - p.getArrivalEpoch()) / 1000;
 
-            if (waitMinutes > longestWait) {
-                longestWait = waitMinutes;
+            if (waitSeconds > longestWait) {
+                longestWait = waitSeconds;
             }
         }
+
         double averageSeverity = 0.0;
 
-        if(totalWaiting > 0){
-            averageSeverity = (double) severityTotal/totalWaiting;
+        if (totalWaiting > 0) {
+            averageSeverity = (double) severityTotal / totalWaiting;
         }
-        System.out.println("Queue summary");
-        System.out.println("total waiting : " + totalWaiting);
-        System.out.println("total discharged : " + totalDischarged);
-        System.out.println("average severity : " + averageSeverity);
 
-        for (int i=0; i < severityCounts.length; i++) {
-            System.out.println("Severity " + (i + 1) + ": " + severityCounts[i]);
+        System.out.println("\n=== Queue Summary ===");
+        System.out.println("Total waiting: " + totalWaiting);
+        System.out.println("Total discharged: " + totalDischarged);
+        System.out.printf("Average severity: %.2f%n", averageSeverity);
+
+        System.out.println("\nSeverity Breakdown:");
+
+        for (int i = 0; i < severityCounts.length; i++) {
+            System.out.println("Severity " + (i + 1) + ": "
+                    + severityCounts[i] + " patient(s)");
         }
-        System.out.println("longest current wait is : " + longestWait + " minutes");
+
+        long minutes = longestWait / 60;
+        long seconds = longestWait % 60;
+
+        System.out.printf("\nLongest current wait: %d min %02d sec%n",
+                minutes, seconds);
     }
 
     /**
@@ -192,13 +197,8 @@ public class HospitalQueue {
      * Write the discharge log to a CSV file with this header row:
      * id,name,severity,symptoms,arrival,discharged
      */
-    /**COMMENT
-     * Exports the discharged patient records to a CSV file.
-     * The file includes each patient's ID, name, severity, symptoms,
-     * arrival time, and discharge time.
-     */
     public void exportDischargedCsv(String fileName) throws IOException {
-        try(java.io.PrintWriter out = new java.io.PrintWriter(fileName)) {
+        try (java.io.PrintWriter out = new java.io.PrintWriter(fileName)) {
             out.println("id, name,severity,symptoms,arrival,discharged");
 
             for (Patient p : discharged) {
@@ -206,7 +206,9 @@ public class HospitalQueue {
                         ? "" : p.getSymptoms();
 
                 out.printf("\"%s\", \"%s\", %d, \"%s\", %d,%d%n",
-                p.getId(), p.getName(),p.getSeverity(),symptoms,p.getArrivalEpoch(),p.getDischargedEpoch());
+                        p.getId(), p.getName(), p.getSeverity(),
+                        symptoms, p.getArrivalEpoch(),
+                        p.getDischargedEpoch());
             }
         }
     }
@@ -218,80 +220,47 @@ public class HospitalQueue {
      * Do NOT use Collections.sort or List.sort.
      * Big-O: O(n^2), because the insertion sort may compare and move some of the patients for each patient that is in the list
      */
-    /**COMMENT
-     * Creates a copy of the discharge list and sorts it by patient name.
-     * The method uses insertion sort instead of a built-in sorting method.
-     * Its time complexity is O(n^2) because patients may need to be shifted.
-     */
     public List<Patient> dischargedSortedByName() {
         List<Patient> copy = new ArrayList<>(discharged);
-        for (int i =1; i < discharged.size(); i++) {
-            Patient current = copy.get(i);
-            int j=i-1;
 
-            while(j>=0 && copy.get(j).getName().compareToIgnoreCase(current.getName())>0) {
-                copy.set(j+1, copy.get(j));
+        for (int i = 1; i < discharged.size(); i++) {
+            Patient current = copy.get(i);
+            int j = i - 1;
+
+            while (j >= 0 &&
+                    copy.get(j).getName().compareToIgnoreCase(current.getName()) > 0) {
+                copy.set(j + 1, copy.get(j));
                 j--;
             }
-            copy.set(j+1, current);
+
+            copy.set(j + 1, current);
         }
+
         return copy;
     }
+
     public boolean restorePatient(Patient p) {
-        if(findById(p.getId()) !=null) {
+        if (findById(p.getId()) != null) {
             return false;
         }
+
         registered.add(p);
-        if(p.isDischarged()) {
+
+        if (p.isDischarged()) {
             discharged.add(p);
-        }else{
+        } else {
             waiting.add(p);
         }
+
         return true;
     }
 
-    // EXTRA CREDIT (optional): several doctors treating patients at once (threads).
-    /**COMMENT
-     * Uses multiple threads to represent several doctors treating patients.
-     * Each doctor removes patients from the waiting queue and records the discharge.
-     * The method returns a list of all patients treated by the doctor threads.
-     */
-    public List<Patient> treatWithDoctors(int doctorCount) {
-        List<Patient> results = new ArrayList<>();
-        if (doctorCount <= 0) {
-            return results;
-        }
-        Thread[] doctors = new Thread[doctorCount];
-        for (int i = 0; i < doctorCount; i++) {
-            doctors[i] = new Thread(() -> {
-                while (true) {
-                    Patient patient;
-                    synchronized (waiting) {
-                        patient = waiting.poll();
-                    }
-                    if (patient == null) {
-                        break;
-                    }
-                    patient.markDischarged();
-                    synchronized (discharged) {
-                        discharged.add(patient);
-                    }
-                    synchronized (results) {
-                        results.add(patient);
-                    }
-                }
-            });
-            doctors[i].start();
-        }
-        for (Thread t : doctors) {
-            try {
-                t.join();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-            }
-        }
-        return results;
+    private void refreshQueue() {
+        List<Patient> patients = new ArrayList<>(waiting);
+
+        waiting.clear();
+        waiting.addAll(patients);
     }
 
+    // EXTRA CREDIT (optional): several doctors treating patients at once (threads).
 }
