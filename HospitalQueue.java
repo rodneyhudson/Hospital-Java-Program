@@ -182,7 +182,7 @@ public class HospitalQueue {
         System.out.println("average severity : " + averageSeverity);
 
         for (int i=0; i < severityCounts.length; i++) {
-            System.out.println("severity : " + (i+1) + severityCounts[i]);
+            System.out.println("Severity " + (i + 1) + ": " + severityCounts[i]);
         }
         System.out.println("longest current wait is : " + longestWait + " minutes");
     }
