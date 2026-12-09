@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Random;
 import java.util.Scanner;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 public class HospitalSystem {
     private static final Scanner SC = new Scanner(System.in);
@@ -140,10 +143,10 @@ public class HospitalSystem {
 
         System.out.println("\n=== Current Patient Queue ===");
 
-        System.out.printf("%-5s %-10s %-15s %-10s %-25s %-15s%n",
-                "No.", "ID", "Name", "Severity", "Symptoms", "Wait Time");
+        System.out.printf("%-5s %-10s %-15s %-10s %-25s %-15s %-15s%n",
+                "No.", "ID", "Name", "Severity", "Symptoms", "Arrival Time", "Wait Time");
 
-        System.out.println("-".repeat(80));
+        System.out.println("-".repeat(101));
 
         int i = 1;
 
@@ -156,12 +159,16 @@ public class HospitalSystem {
             String waitTime = String.format("%d min %02d sec",
                     minutes, seconds);
 
+            String arrivalTime = Instant.ofEpochMilli(p.getArrivalEpoch())
+                    .atZone(ZoneId.systemDefault())
+                    .format(DateTimeFormatter.ofPattern("hh:mm:ss a"));
+
             String symptoms = p.getSymptoms() == null
                     ? "None" : p.getSymptoms();
 
-            System.out.printf("%-5d %-10s %-15s %-10d %-25s %-15s%n",
+            System.out.printf("%-5d %-10s %-15s %-10d %-25s %-15s %-15s%n",
                     i++, p.getId(), p.getName(), p.getSeverity(),
-                    symptoms, waitTime);
+                    symptoms, arrivalTime, waitTime);
         }
 
         if (snapshot.isEmpty()) {
@@ -407,6 +414,10 @@ public class HospitalSystem {
         }
 
 
+        LinkedList<Patient> sortedList = new LinkedList<>();
+        // TODO: Feature 10 - time inserting each patient into sortedList at its
+        // correct position, then time removing from the front; repeat for
+        // 1,000, 2,000 and 5,000 patients and print a results table.
     }
 
     // EXTRA CREDIT (optional): JavaFX interface showing the queue.
