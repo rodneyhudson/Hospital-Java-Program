@@ -407,10 +407,6 @@ public class HospitalSystem {
         }
 
 
-        LinkedList<Patient> sortedList = new LinkedList<>();
-        // TODO: Feature 10 - time inserting each patient into sortedList at its
-        // correct position, then time removing from the front; repeat for
-        // 1,000, 2,000 and 5,000 patients and print a results table.
     }
 
     // EXTRA CREDIT (optional): JavaFX interface showing the queue.
