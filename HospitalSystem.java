@@ -371,7 +371,7 @@ public class HospitalSystem {
     private static void benchmark() {
         int[] sizes = {1000,2000,5000};
         System.out.println("Benchmark Results");
-        System.out.println("size | pq Enqueue | Pq Dequeue | List Insert | List Remove");
+        System.out.println("Size | pq Enqueue | Pq Dequeue | List Insert | List Remove");
 
         for(int n : sizes) {
             Random r = new Random(42);
