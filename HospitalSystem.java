@@ -113,7 +113,12 @@ public class HospitalSystem {
 
     private static void treatNext(HospitalQueue hq) {
         Patient p = hq.treatNext();
-        System.out.println(p == null ? "Queue empty." : ("Treated: " + p));
+        if (p == null) {
+            System.out.println("Queue empty.");
+            return;
+        }
+        System.out.println("\n=== Treated Patient ===");
+        printPatientTable(List.of(p));
     }
 
     private static void updateSeverity(HospitalQueue hq) {
@@ -203,10 +208,28 @@ public class HospitalSystem {
         List<Patient> top = hq.topThree();
         if (top.isEmpty()) {
             System.out.println("Queue empty.");
+            return;
         }
+        System.out.println("\n=== Top 3 Patients ===");
+        printPatientTable(top);
+    }
+
+    private static void printPatientTable(List<Patient> patients) {
+        System.out.printf("%-5s %-10s %-15s %-10s %-25s %-15s %-15s%n",
+                "No.", "ID", "Name", "Severity", "Symptoms", "Arrival Time", "Wait Time");
+        System.out.println("-".repeat(101));
         int i = 1;
-        for (Patient p : top) {
-            System.out.printf("%d) %s%n", i++, p.toReportString());
+        for (Patient p : patients) {
+            long end = p.isDischarged() ? p.getDischargedEpoch() : System.currentTimeMillis();
+            long elapsed = Math.max(0, end - p.getArrivalEpoch());
+            String waitTime = String.format("%d min %02d sec",
+                    elapsed / 60000, (elapsed / 1000) % 60);
+            String arrivalTime = Instant.ofEpochMilli(p.getArrivalEpoch())
+                    .atZone(ZoneId.systemDefault())
+                    .format(DateTimeFormatter.ofPattern("hh:mm:ss a"));
+            String symptoms = p.getSymptoms() == null ? "None" : p.getSymptoms();
+            System.out.printf("%-5d %-10s %-15s %-10d %-25s %-15s %-15s%n",
+                    i++, p.getId(), p.getName(), p.getSeverity(), symptoms, arrivalTime, waitTime);
         }
     }
 
@@ -371,7 +394,7 @@ public class HospitalSystem {
     private static void benchmark() {
         int[] sizes = {1000,2000,5000};
         System.out.println("Benchmark Results");
-        System.out.println("Size | pq Enqueue | Pq Dequeue | List Insert | List Remove");
+        System.out.println("size | pq Enqueue | Pq Dequeue | List Insert | List Remove");
 
         for(int n : sizes) {
             Random r = new Random(42);
